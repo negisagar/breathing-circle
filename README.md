@@ -1,6 +1,6 @@
 # Breathing Animation
 
-A simple HTML and CSS animation of a circle that grows and shrinks to guide breathing exercises.
+A simple browser animation of a circle that grows and shrinks to guide breathing exercises.
 
 ## Demo
 
@@ -9,17 +9,14 @@ A simple HTML and CSS animation of a circle that grows and shrinks to guide brea
 
 ## Description
 
-This project features an animated orange circle on a black background that expands over 5 seconds to encourage inhaling and contracts over 5 seconds to encourage exhaling, looping indefinitely.
+The orange circle expands as you inhale and contracts as you exhale. It loops continuously and starts with 5 seconds for each phase.
 
 ## How to Use
 
 - **Online:** Click on the [live demo link](https://negisagar.github.io/breathing-circle/) to view the animation in your browser.
 - **Locally:** Download or clone the repository and open `index.html` in your web browser.
 
-## Code Overview
-
-- **HTML:** The structure includes a single `div` element with the class `circle`.
-- **CSS:** Uses flexbox for centering the circle and keyframe animations (`@keyframes breathe`) to create the breathing effect.
+Open **Settings** to set inhale and exhale independently from 1 to 30 whole seconds. Select **Start** to apply the values and begin after a 3-second countdown. **Default** restores both fields to 5 seconds. **Cancel** resumes the current cycle.
 
 ## License
 
