@@ -64,7 +64,7 @@
       transform: scale(var(--breath-scale, 1));
     }
 
-    .phase {
+    .countdown {
       position: absolute;
       top: calc(100% + 4rem);
       left: 50%;
@@ -138,6 +138,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .circle {
+        opacity: calc(var(--breath-scale, 1) * 0.5);
         transform: none;
       }
     }
@@ -147,9 +148,9 @@
   <a href="../index.html" class="home-icon" aria-label="Home"><i class="fas fa-home" aria-hidden="true"></i></a>
   <button type="button" id="open-settings" class="settings-button" aria-haspopup="dialog">Settings</button>
 
-  <main class="breathing-guide">
+  <main class="breathing-guide" hidden>
     <div class="circle" aria-hidden="true"></div>
-    <p class="phase" role="status">Inhale</p>
+    <p class="countdown" role="status"></p>
   </main>
 
   <dialog id="settings" aria-labelledby="settings-title" aria-describedby="settings-help">
@@ -158,11 +159,11 @@
       <p id="settings-help">Choose 1 to 30 whole seconds for each phase.</p>
 
       <div class="duration-field">
-        <label for="inhale-duration">Inhale (seconds)</label>
+        <label for="inhale-duration">Inhalation (Circle Grows)</label>
         <input id="inhale-duration" type="number" min="1" max="30" step="1" value="5" required autofocus>
       </div>
       <div class="duration-field">
-        <label for="exhale-duration">Exhale (seconds)</label>
+        <label for="exhale-duration">Exhalation (Circle Shrinks)</label>
         <input id="exhale-duration" type="number" min="1" max="30" step="1" value="5" required>
       </div>
 
@@ -175,8 +176,9 @@
   </dialog>
 
   <script>
+    const guide = document.querySelector('.breathing-guide');
     const circle = document.querySelector('.circle');
-    const phase = document.querySelector('.phase');
+    const countdown = document.querySelector('.countdown');
     const dialog = document.getElementById('settings');
     const form = document.getElementById('duration-form');
     const inhaleInput = document.getElementById('inhale-duration');
@@ -185,14 +187,14 @@
 
     let inhaleMs = inhaleInput.valueAsNumber * 1000;
     let exhaleMs = exhaleInput.valueAsNumber * 1000;
-    let cycleStartsAt = performance.now();
+    let cycleStartsAt;
     let pausedAt;
     let frame;
 
     function draw(now) {
       const elapsed = now - cycleStartsAt;
       let scale = 1;
-      let cue;
+      let cue = '';
 
       if (elapsed < 0) {
         cue = `Starting in ${Math.ceil(-elapsed / 1000)}`;
@@ -202,24 +204,27 @@
         const progress = inhaling ? cycleTime / inhaleMs : (cycleTime - inhaleMs) / exhaleMs;
         const eased = (1 - Math.cos(progress * Math.PI)) / 2;
         scale = inhaling ? 1 + eased : 2 - eased;
-        cue = inhaling ? 'Inhale' : 'Exhale';
       }
 
       circle.style.setProperty('--breath-scale', scale);
-      if (phase.textContent !== cue) {
-        phase.textContent = cue;
+      if (countdown.textContent !== cue) {
+        countdown.textContent = cue;
       }
       frame = requestAnimationFrame(draw);
     }
 
-    document.getElementById('open-settings').addEventListener('click', () => {
+    function openSettings() {
+      if (cycleStartsAt !== undefined) {
+        pausedAt = performance.now();
+        cancelAnimationFrame(frame);
+      }
       inhaleInput.value = inhaleMs / 1000;
       exhaleInput.value = exhaleMs / 1000;
       dialog.returnValue = '';
       dialog.showModal();
-      pausedAt = performance.now();
-      cancelAnimationFrame(frame);
-    });
+    }
+
+    document.getElementById('open-settings').addEventListener('click', openSettings);
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -234,13 +239,16 @@
       const now = performance.now();
       if (dialog.returnValue === 'start') {
         cycleStartsAt = now + countdownMs;
-      } else {
+        guide.hidden = false;
+      } else if (cycleStartsAt !== undefined) {
         cycleStartsAt += now - pausedAt;
+      } else {
+        return;
       }
       draw(now);
     });
 
-    draw(cycleStartsAt);
+    openSettings();
   </script>
 </body>
 </html>
